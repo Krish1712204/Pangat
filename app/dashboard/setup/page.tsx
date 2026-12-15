@@ -5,8 +5,9 @@ import { signOut } from "@/app/(auth)/actions";
 import { hasRestaurant, requireUser } from "@/lib/auth/session";
 
 import { SetupForm } from "./setup-form";
+import { APP_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Your restaurant · Pangat" };
+export const metadata: Metadata = { title: "Your restaurant" };
 
 export default async function SetupPage() {
   const user = await requireUser();
@@ -15,7 +16,7 @@ export default async function SetupPage() {
   return (
     <div className="flex flex-1 flex-col">
       <header className="flex min-h-[60px] items-center justify-between gap-3 bg-haldi px-5 py-2 text-[#2b0c18]">
-        <span className="font-display text-[26px] font-bold leading-none">Pangat</span>
+        <span className="font-display text-[26px] font-bold leading-none">{APP_NAME}</span>
         <form action={signOut}>
           <button
             type="submit"

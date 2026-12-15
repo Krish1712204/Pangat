@@ -33,6 +33,8 @@ export type MenuData = {
   /** For counter and kitchen staff: archived dishes are left out. */
   dishes: MenuDish[];
   gstRate: number;
+  /** Empty when the owner has not added one. */
+  gstin: string;
   /** Tables eating now. Only loaded for the owner. */
   openTables: number | null;
 };
@@ -54,7 +56,8 @@ export type DishSaveResult =
       photoSaved: boolean;
     };
 
-export const GST_RATES = [5, 18] as const;
+/** 0% for restaurants that cannot charge GST. */
+export const GST_RATES = [0, 5, 18] as const;
 
 /** Name limits. Dish names match the database check (1 to 60). */
 export const LIMITS = {

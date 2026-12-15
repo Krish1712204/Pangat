@@ -19,6 +19,7 @@ import {
 } from "./actions";
 import { AvailableSwitch, DishThumb, InlineRename, VegMark, smallButtonClass } from "./bits";
 import { DishForm } from "./dish-form";
+import { GstinWarning } from "@/components/gstin-warning";
 
 const OFFLINE: ActionResult = { ok: false, error: "Could not reach the server. Check your internet and try again." };
 
@@ -93,6 +94,7 @@ export function MenuScreen({ data, isOwner }: { data: MenuData; isOwner: boolean
           When the kitchen runs out of a dish, switch it to Sold out. Guests see it at once.
         </p>
       )}
+      {isOwner ? <GstinWarning rate={data.gstRate} gstin={data.gstin} isOwner /> : null}
 
       {banner || undo ? (
         <div className="sticky top-2 z-[5] mt-4 grid gap-2">

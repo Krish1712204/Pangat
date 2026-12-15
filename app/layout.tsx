@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Baloo_2, Mukta } from "next/font/google";
 import "./globals.css";
+import { APP_NAME } from "@/lib/brand";
 
 const baloo = Baloo_2({
   variable: "--font-baloo",
@@ -15,7 +16,7 @@ const mukta = Mukta({
 });
 
 export const metadata: Metadata = {
-  title: "Pangat",
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: "QR table ordering for restaurants",
 };
 

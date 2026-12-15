@@ -5,6 +5,7 @@ import { authMessage, errorCode } from "@/lib/auth/errors";
 import type { Role } from "@/lib/roles";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { APP_NAME } from "@/lib/brand";
 
 // THE ONLY PLACE THAT USES THE SECRET KEY. See CLAUDE.md rule 5.
 // - listStaff, addStaff, removeStaff: first check on the server that the caller
@@ -103,7 +104,7 @@ export async function addStaff(input: {
       return {
         ok: false,
         error:
-          "This email already has a Pangat account, so it was not added. Their password was not changed.",
+          `This email already has a ${APP_NAME} account, so it was not added. Their password was not changed.`,
       };
     }
     console.error("[staff] create user failed:", code);

@@ -209,3 +209,27 @@ export function readOrderRequest(body: unknown): { ok: true; order: OrderRequest
     },
   };
 }
+
+/** A saved cart is emptied 3 hours after its last change. */
+export const CART_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Should the phone empty its saved cart? Staff reuse one device for
+ * "Order for guest", and guests come back on other days.
+ * - Never while locked: an order for it may already have reached us.
+ * - Yes when this phone's visit has ended (paid and cleared).
+ * - Yes 3 hours after the last change. A cart saved before we recorded
+ *   the time counts as old.
+ */
+export function shouldEmptyCart(input: {
+  hasItems: boolean;
+  updatedAt: number | null;
+  now: number;
+  visitEnded: boolean;
+  locked: boolean;
+}): boolean {
+  if (input.locked || !input.hasItems) return false;
+  if (input.visitEnded) return true;
+  if (input.updatedAt === null) return true;
+  return input.now - input.updatedAt >= CART_MAX_AGE_MS;
+}

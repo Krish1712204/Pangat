@@ -7,7 +7,7 @@ import { rolesFor } from "@/lib/roles";
 import { LoadError } from "./load-error";
 import { MenuScreen } from "./menu-screen";
 
-export const metadata: Metadata = { title: "Menu · Pangat" };
+export const metadata: Metadata = { title: "Menu" };
 
 // Owner: edits everything. Counter and kitchen: see the menu and switch
 // dishes between Available and Sold out. Every action checks this again

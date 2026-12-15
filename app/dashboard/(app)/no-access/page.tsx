@@ -5,7 +5,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { homeFor } from "@/lib/roles";
 import { primaryButtonClass } from "@/components/ui";
 
-export const metadata: Metadata = { title: "No access · Pangat" };
+export const metadata: Metadata = { title: "No access" };
 
 export default async function NoAccessPage() {
   const ctx = await requireStaff();

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { FormSkeleton } from "../form-skeleton";
 import { ForgotPasswordForm } from "./forgot-password-form";
 
-export const metadata: Metadata = { title: "Forgot password · Pangat" };
+export const metadata: Metadata = { title: "Forgot password" };
 
 export default function ForgotPasswordPage() {
   return (

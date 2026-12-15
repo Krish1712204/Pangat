@@ -5,7 +5,7 @@ import { rolesFor } from "@/lib/roles";
 
 import { ComingSoon } from "../coming-soon";
 
-export const metadata: Metadata = { title: "Kitchen · Pangat" };
+export const metadata: Metadata = { title: "Kitchen" };
 
 export default async function KitchenPage() {
   await requireStaff(rolesFor("kitchen"));

@@ -7,8 +7,9 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { signOut } from "../actions";
 import { FormSkeleton } from "../form-skeleton";
 import { SetPasswordForm } from "./set-password-form";
+import { APP_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Set your password · Pangat" };
+export const metadata: Metadata = { title: "Set your password" };
 
 export default function SetPasswordPage() {
   return (
@@ -29,7 +30,7 @@ async function SetPasswordContent() {
       </h1>
       <p className="mt-1 text-mute">
         {user.mustSetPassword
-          ? "Welcome to Pangat. Your owner gave you a temporary password. Choose your own before you start."
+          ? `Welcome to ${APP_NAME}. Your owner gave you a temporary password. Choose your own before you start.`
           : `For ${user.email}.`}
       </p>
       <div className="mt-6">

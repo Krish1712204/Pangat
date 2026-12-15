@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalSt
 import {
   MAX_NOTE,
   addToCart,
+  shouldEmptyCart,
   cartFingerprint,
   changeQty,
   isUuid,
@@ -34,10 +35,11 @@ import { useStored } from "./use-stored";
 
 // ---- Saved on the phone -----------------------------------------------------
 
-type Cart = { lines: CartLine[]; note: string };
+/** updatedAt: when the guest last changed it (null: not known). */
+type Cart = { lines: CartLine[]; note: string; updatedAt: number | null };
 type Placed = Record<string, { lines: CartLine[]; at: number }>;
 
-const EMPTY_CART: Cart = { lines: [], note: "" };
+const EMPTY_CART: Cart = { lines: [], note: "", updatedAt: null };
 const NO_PLACED: Placed = {};
 
 function readLines(value: unknown): CartLine[] {
@@ -58,8 +60,12 @@ function readLines(value: unknown): CartLine[] {
 }
 
 function readCart(value: unknown): Cart {
-  const v = (value ?? {}) as { lines?: unknown; note?: unknown };
-  return { lines: readLines(v.lines), note: typeof v.note === "string" ? v.note.slice(0, MAX_NOTE) : "" };
+  const v = (value ?? {}) as { lines?: unknown; note?: unknown; updatedAt?: unknown };
+  return {
+    lines: readLines(v.lines),
+    note: typeof v.note === "string" ? v.note.slice(0, MAX_NOTE) : "",
+    updatedAt: typeof v.updatedAt === "number" ? v.updatedAt : null,
+  };
 }
 
 function readPlaced(value: unknown): Placed {
@@ -122,7 +128,15 @@ export function GuestApp({ token, initial }: { token: string; initial: GuestPage
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState<string | null>(null);
 
-  const [cart, setCart] = useStored(`pangat:${token}:cart`, readCart, EMPTY_CART);
+  const [cart, setStoredCart] = useStored(`pangat:${token}:cart`, readCart, EMPTY_CART);
+  // Every change records the time, so an old cart can be emptied later.
+  const setCart = (next: Cart | ((c: Cart) => Cart)) => {
+    const at = Date.now();
+    setStoredCart((c) => {
+      const value = typeof next === "function" ? next(c) : next;
+      return value.lines.length || value.note ? { ...value, updatedAt: at } : EMPTY_CART;
+    });
+  };
   const [pending, setPending] = useStored<PendingOrder | null>(`pangat:${token}:pending`, readPending, null);
   const [placed, setPlaced] = useStored(`pangat:${token}:placed`, readPlaced, NO_PLACED);
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
@@ -150,13 +164,13 @@ export function GuestApp({ token, initial }: { token: string; initial: GuestPage
       // (the cart on screen only if the saved copy cannot be read).
       const saved = readCart(pending.payload);
       attempt = { ...pending, state: "sending", tappedAt: manual ? Date.now() : pending.tappedAt };
-      sent = saved.lines.length ? saved : { lines: cart.lines, note: cart.note };
+      sent = saved.lines.length ? saved : { lines: cart.lines, note: cart.note, updatedAt: cart.updatedAt };
       if (!saved.lines.length) attempt.payload = { ...sent, total: priced.totalPaise };
     } else {
       if (!manual) return;
       const tapped = tapPlaceOrder(null, cartFingerprint(cart.lines, cart.note), Date.now(), newRequestId);
       if (tapped === "locked") return;
-      sent = { lines: cart.lines, note: cart.note };
+      sent = { lines: cart.lines, note: cart.note, updatedAt: cart.updatedAt };
       attempt = { ...tapped, payload: { ...sent, total: priced.totalPaise } };
     }
     const shownTotal = typeof (attempt.payload as { total?: unknown }).total === "number"
@@ -281,6 +295,29 @@ export function GuestApp({ token, initial }: { token: string; initial: GuestPage
       document.removeEventListener("visibilitychange", onShow);
     };
   }, [polling]);
+
+  // ---- Old carts ----
+  // Empty a saved cart when this phone's visit has ended, or 3 hours after
+  // its last change. Never while locked: its order may have reached us.
+  const visitEnded = visit === "cleared";
+  useEffect(() => {
+    const check = () => {
+      if (
+        shouldEmptyCart({
+          hasItems: cart.lines.length > 0 || cart.note !== "",
+          updatedAt: cart.updatedAt,
+          now: Date.now(),
+          visitEnded,
+          locked: pending !== null,
+        })
+      ) {
+        setStoredCart(EMPTY_CART);
+      }
+    };
+    check();
+    const every = setInterval(check, 60_000);
+    return () => clearInterval(every);
+  }, [cart, pending, visitEnded, setStoredCart]);
 
   // ---- Waiter, pay, start again ----
 

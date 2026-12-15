@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 
 import { primaryButtonClass, secondaryButtonClass } from "@/components/ui";
+import { APP_NAME } from "@/lib/brand";
 
 export default function DashboardError({
   error,
@@ -19,7 +20,7 @@ export default function DashboardError({
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex min-h-[60px] items-center bg-haldi px-5 text-[#2b0c18]">
-        <span className="font-display text-[26px] font-bold">Pangat</span>
+        <span className="font-display text-[26px] font-bold">{APP_NAME}</span>
       </div>
       <div className="mx-auto w-full max-w-xl px-4 py-8">
         <div role="alert" className="rounded-2xl bg-soft p-4">

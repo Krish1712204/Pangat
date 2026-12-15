@@ -8,7 +8,7 @@ import { listStaff } from "@/lib/staff-admin";
 import { AddStaffForm } from "./add-staff-form";
 import { StaffList } from "./staff-list";
 
-export const metadata: Metadata = { title: "Staff · Pangat" };
+export const metadata: Metadata = { title: "Staff" };
 
 export default async function StaffPage() {
   await requireStaff(rolesFor("staff")); // owner only

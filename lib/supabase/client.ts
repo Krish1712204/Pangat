@@ -8,5 +8,11 @@ export function createClient() {
   return createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      // Live updates keep their connection alive from a Web Worker, built in
+      // the browser (no outside script). Browsers slow down timers in hidden
+      // tabs, but not in workers, so a counter tab behind others stays live.
+      realtime: { worker: true },
+    },
   );
 }

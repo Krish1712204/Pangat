@@ -9,9 +9,9 @@ import { rolesFor } from "@/lib/roles";
 import { loadTables, type TableView } from "@/lib/tables";
 
 import { LoadError } from "../../menu/load-error";
-import { PrintButton } from "./print-button";
+import { PrintButton } from "@/components/print-button";
 
-export const metadata: Metadata = { title: "Print table cards · Pangat" };
+export const metadata: Metadata = { title: "Print table cards" };
 
 // A4, 4 cards per page (2 by 2). Each group of 4 is its own page, so a card
 // is never split. The dashboard header, menus and buttons hide when printing
@@ -65,6 +65,8 @@ export default async function PrintTablesPage({ searchParams }: PageProps<"/dash
 
   return (
     <>
+      {/* This page's paper: A4, 4 cards per page. */}
+      <style>{"@media print { @page { size: A4 portrait; margin: 10mm; } }"}</style>
       <div className="print:hidden">
         <h1 className="text-3xl">Print table cards</h1>
         <p className="mt-1 text-mute">

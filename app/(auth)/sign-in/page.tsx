@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { FormSkeleton } from "../form-skeleton";
 import { SignInForm } from "./sign-in-form";
 
-export const metadata: Metadata = { title: "Sign in · Pangat" };
+export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage() {
   return (

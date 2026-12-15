@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { APP_NAME } from "@/lib/brand";
 
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col bg-room text-white">
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-8 px-5 py-12">
         <div>
-          <h1 className="text-[56px] text-haldi sm:text-[72px]">Pangat</h1>
+          <h1 className="text-[56px] text-haldi sm:text-[72px]">{APP_NAME}</h1>
           <p className="mt-3 text-xl font-medium">QR table ordering for restaurants.</p>
           <p className="mt-2 text-lg text-[#f3d6df]">
             Guests scan the QR on their table, order from their phone and pay.

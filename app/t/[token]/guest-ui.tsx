@@ -5,20 +5,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { optionProblem, unitPrice, type GuestDish } from "@/lib/guest-cart";
 import { STEPS, stepsDone, type Stage } from "@/lib/guest-status";
-import type { GuestBill } from "@/lib/guest-types";
 import { formatRupees } from "@/lib/money";
+
+export { BillView, rupees2 } from "@/components/bill-view";
 
 export const button =
   "inline-flex min-h-11 items-center justify-center rounded-[10px] border border-line bg-bg px-3.5 font-medium text-ink disabled:cursor-not-allowed disabled:opacity-50";
 export const primary =
   "inline-flex min-h-11 items-center justify-center rounded-[10px] border border-pri bg-pri px-3.5 font-bold text-onpri disabled:cursor-not-allowed disabled:opacity-50";
-
-/** Rs with 2 decimals, for bill lines like the demo: Rs 1,250.00 */
-export function rupees2(paise: number): string {
-  const sign = paise < 0 ? "−" : "";
-  const p = Math.abs(paise);
-  return `${sign}₹${Math.trunc(p / 100).toLocaleString("en-IN")}.${String(p % 100).padStart(2, "0")}`;
-}
 
 export function VegMark({ veg }: { veg: boolean }) {
   return (
@@ -113,54 +107,6 @@ export function Tracker({ stage }: { stage: Stage }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-export function BillView({ bill }: { bill: GuestBill }) {
-  const half = bill.gstRate / 2;
-  return (
-    <div>
-      {bill.lines.map((line, index) => (
-        <div key={index} className="flex justify-between gap-3 py-1">
-          <span>
-            {line.qty} × {line.name}
-            {line.options ? <small className="block text-[13px] text-mute">{line.options}</small> : null}
-          </span>
-          <span className="whitespace-nowrap tabular-nums">{formatRupees(line.totalPaise)}</span>
-        </div>
-      ))}
-      <div className="mt-1.5 flex justify-between gap-3 border-t border-line py-1">
-        <span>Subtotal</span>
-        <span className="tabular-nums">{rupees2(bill.subtotalPaise)}</span>
-      </div>
-      {bill.discountPaise ? (
-        <div className="flex justify-between gap-3 py-1">
-          <span>Discount {bill.discountPercent}%</span>
-          <span className="tabular-nums">{rupees2(-bill.discountPaise)}</span>
-        </div>
-      ) : null}
-      <div className="flex justify-between gap-3 py-1">
-        <span>CGST {half}%</span>
-        <span className="tabular-nums">{rupees2(bill.cgstPaise)}</span>
-      </div>
-      <div className="flex justify-between gap-3 py-1">
-        <span>SGST {half}%</span>
-        <span className="tabular-nums">{rupees2(bill.sgstPaise)}</span>
-      </div>
-      {bill.roundOffPaise ? (
-        <div className="flex justify-between gap-3 py-1">
-          <span>Round off</span>
-          <span className="tabular-nums">
-            {bill.roundOffPaise > 0 ? "+" : ""}
-            {rupees2(bill.roundOffPaise)}
-          </span>
-        </div>
-      ) : null}
-      <div className="mt-1.5 flex justify-between gap-3 border-t-2 border-ink pt-2 text-xl font-bold">
-        <span>Total</span>
-        <span className="tabular-nums">{formatRupees(bill.totalPaise)}</span>
-      </div>
-    </div>
   );
 }
 

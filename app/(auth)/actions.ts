@@ -9,6 +9,7 @@ import { safeNext } from "@/lib/auth/safe-next";
 import { text, type FormState } from "@/lib/form-state";
 import { setOwnPassword } from "@/lib/staff-admin";
 import { createClient } from "@/lib/supabase/server";
+import { APP_NAME } from "@/lib/brand";
 
 // All of these run on our server with the person's own Supabase client.
 // Passwords are never logged and never sent back to the browser.
@@ -86,7 +87,7 @@ export async function forgotPassword(_prev: FormState, formData: FormData): Prom
   // Same answer whether or not the account exists.
   return {
     notice:
-      "If this email has a Pangat account, we sent a link to set a new password. Open it on this phone or computer.",
+      `If this email has a ${APP_NAME} account, we sent a link to set a new password. Open it on this phone or computer.`,
     values,
   };
 }

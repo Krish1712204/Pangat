@@ -64,7 +64,7 @@ export async function loadMenu(
     supabase.from("categories").select("id, name, sort").eq("restaurant_id", ctx.restaurantId),
     supabase.from("stations").select("id, name").eq("restaurant_id", ctx.restaurantId).order("name"),
     items.order("sort").order("name"),
-    supabase.from("restaurants").select("gst_rate").eq("id", ctx.restaurantId).single(),
+    supabase.from("restaurants").select("gst_rate, gstin").eq("id", ctx.restaurantId).single(),
     isOwner
       ? supabase
           .from("table_sessions")
@@ -101,6 +101,7 @@ export async function loadMenu(
       }),
     ),
     gstRate: Number((restaurant.data as { gst_rate: number | string }).gst_rate),
+    gstin: (restaurant.data as { gstin: string }).gstin,
     // If counting fails, we just leave the warning out.
     openTables: open && !open.error ? (open.count ?? 0) : null,
   };

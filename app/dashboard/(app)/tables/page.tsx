@@ -7,7 +7,7 @@ import { loadTables } from "@/lib/tables";
 import { LoadError } from "../menu/load-error";
 import { TablesScreen } from "./tables-screen";
 
-export const metadata: Metadata = { title: "Tables · Pangat" };
+export const metadata: Metadata = { title: "Tables" };
 
 // Owner only. Every action checks this again on the server (actions.ts).
 export default async function TablesPage() {

@@ -249,7 +249,7 @@ export async function setGstRate(rate: unknown): Promise<ActionResult> {
   const auth = await signedIn(OWNER);
   if ("error" in auth) return { ok: false, error: auth.error };
   if (!GST_RATES.includes(rate as (typeof GST_RATES)[number])) {
-    return { ok: false, error: "Choose 5% or 18%." };
+    return { ok: false, error: "Choose 0%, 5% or 18%." };
   }
 
   const supabase = await createClient();

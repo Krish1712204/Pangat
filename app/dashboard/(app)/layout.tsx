@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { signOut } from "@/app/(auth)/actions";
 import { requireStaff } from "@/lib/auth/session";
+import { APP_NAME } from "@/lib/brand";
 import { ROLE_LABEL, screensFor } from "@/lib/roles";
 
 import { DashboardNav } from "./nav";
@@ -17,7 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/dashboard">) {
   return (
     <div className="flex flex-1 flex-col pb-[60px] md:pb-0 print:pb-0">
       <header className="flex min-h-[60px] items-center gap-3 bg-haldi px-4 py-2 text-[#2b0c18] sm:px-5 print:hidden">
-        <span className="font-display text-[26px] font-bold leading-none">Pangat</span>
+        <span className="font-display text-[26px] font-bold leading-none">{APP_NAME}</span>
         <Suspense fallback={<WhoSkeleton />}>
           <Who />
         </Suspense>
@@ -38,6 +40,19 @@ async function Who() {
         <p className="truncate font-bold leading-tight">{ctx.restaurantName}</p>
         <p className="truncate text-sm leading-tight">{ROLE_LABEL[ctx.role]}</p>
       </div>
+      {ctx.role === "owner" ? (
+        <Link
+          href="/dashboard/settings"
+          aria-label="Restaurant settings"
+          title="Restaurant settings"
+          className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-[#2b0c18]"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+          </svg>
+        </Link>
+      ) : null}
       <form action={signOut}>
         <button type="submit" className="min-h-11 shrink-0 rounded-[10px] border border-[#2b0c18] px-3 font-medium">
           Sign out

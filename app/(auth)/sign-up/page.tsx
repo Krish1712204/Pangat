@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { SignUpForm } from "./sign-up-form";
 
-export const metadata: Metadata = { title: "Create an account · Pangat" };
+export const metadata: Metadata = { title: "Create an account" };
 
 export default function SignUpPage() {
   return (

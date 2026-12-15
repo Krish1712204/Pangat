@@ -7,7 +7,11 @@ Next.js (App Router, TypeScript, Tailwind), Supabase (Postgres, Auth, Realtime, 
 
 ## Files to read first
 - `supabase/schema.sql`: the real database. Read it before any data work. Do not invent columns.
+- `supabase/002_bill_details.sql`: adds the restaurant name, address, GSTIN, table label and discount percent to `bills`, filled in by the database. Printed bills use these saved values.
 - `design/demo.html`: the clickable demo. Match its screens, words, colours and fonts (Baloo 2, Mukta). Do not copy its JavaScript: the demo has no real data.
+
+## New Supabase project
+Run these in the SQL Editor, in this order: `supabase/schema.sql`, then `supabase/storage.sql`, then `supabase/002_bill_details.sql`.
 
 ## Rules that must never break
 1. Guests have no login and never talk to Supabase directly. Their pages call our Next.js server only.
