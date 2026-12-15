@@ -53,6 +53,20 @@ h3 {
   outline-offset: 2px;
 }
 
+/* Printing (table QR cards): A4, light colours, nothing behind the cards. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: #ffffff;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

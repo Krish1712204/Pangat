@@ -17,7 +17,7 @@ export function menuDbMessage(error: DbError, where: string, duplicate?: string)
   if (code === "23514") return "A price or name is not allowed. Check it and try again.";
   if (code === "22P02") return "Something on this screen is out of date. Please refresh the page.";
   if (code === "42501" || code === "PGRST301" || /not allowed/i.test(message)) {
-    return "You are not allowed to do this. Only the owner can change the menu.";
+    return "You are not allowed to do this. Only the owner can make this change.";
   }
   if (/fetch failed|network|timeout/i.test(message) || code === "unknown") {
     return "Could not reach the database. Check your internet and try again.";
