@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Colours from design/demo.html: kokum red and turmeric (haldi) yellow. */
+:root {
+  color-scheme: light dark;
+  --room: light-dark(#741338, #3a0a1d);
+  --bg: light-dark(#ffffff, #1a1014);
+  --soft: light-dark(#f8eef1, #2a1a20);
+  --line: light-dark(#e5d3d9, #4a323b);
+  --ink: light-dark(#2b0c18, #f8ebef);
+  --mute: light-dark(#70515c, #c5a6b0);
+  --pri: light-dark(#8a1742, #f4b62c);
+  --onpri: light-dark(#ffffff, #2b0c18);
+  --haldi: #f4b62c;
+  --veg: light-dark(#157a3a, #58c980);
+  --non: light-dark(#b3261e, #ff8a7f);
+}
+
+@theme inline {
+  --color-room: var(--room);
+  --color-bg: var(--bg);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-pri: var(--pri);
+  --color-onpri: var(--onpri);
+  --color-haldi: var(--haldi);
+  --color-veg: var(--veg);
+  --color-non: var(--non);
+  --font-sans: var(--font-mukta), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-baloo), var(--font-mukta), sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--haldi);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
