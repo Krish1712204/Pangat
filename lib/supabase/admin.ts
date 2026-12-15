@@ -3,9 +3,8 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 // Supabase client with the SECRET key. It skips every security rule.
-// Use it only in server code for guest actions (place_order, calc_bill,
-// guest_request, confirm_online_payment) and, after checking the caller is the
-// owner, to add a staff member. Never use it on staff pages otherwise.
+// CLAUDE.md rule 5: import it ONLY in lib/staff-admin.ts (managing staff,
+// after checking the caller is the owner) and lib/guest.ts (guest pages).
 // "server-only" above makes the build fail if browser code imports this file.
 export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

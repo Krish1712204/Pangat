@@ -14,7 +14,9 @@ Next.js (App Router, TypeScript, Tailwind), Supabase (Postgres, Auth, Realtime, 
 2. The Supabase secret key and Razorpay secret are used only in server files that import `server-only`. Never use `NEXT_PUBLIC_` for them.
 3. Never accept a price, total or restaurant id from the browser. Prices and totals come from `place_order` and `calc_bill` (guest pages, on our server) or `staff_bill` (staff pages).
 4. Change orders, tickets, bills and tables only through the database functions: `place_order`, `approve_order`, `reject_order`, `move_kot`, `set_available`, `set_discount`, `take_payment`, `confirm_online_payment`, `clear_table`, `waiter_sent`, `guest_request`.
-5. Staff pages use the signed-in user's Supabase client, so the security rules apply. The secret key may be used only to manage staff: list their emails, add them, remove them, and set or clear the "must set own password" mark. Before listing, adding or removing, check on the server that the caller is the owner of that restaurant. A person may clear only their own mark, and only after our server has changed their password.
+5. Staff pages use the signed-in user's Supabase client, so the security rules apply. The secret key may be used in only two server-only files, and nowhere else:
+   - `lib/staff-admin.ts`, to manage staff: list their emails, add them, remove them, and set or clear the "must set own password" mark. Before listing, adding or removing, check on the server that the caller is the owner of that restaurant. A person may clear only their own mark, and only after our server has changed their password.
+   - `lib/guest.ts`, for all guest page database work. Find the restaurant and table only from the QR token, and show a visit's orders and bill only to the phone whose cookie holds that visit.
 6. Money is whole paise (integers). Format as rupees only when showing it.
 7. An online payment counts only after our server checks the Razorpay webhook signature. The browser's "success" message proves nothing.
 
