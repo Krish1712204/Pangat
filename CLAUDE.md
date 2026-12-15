@@ -23,3 +23,4 @@ Next.js (App Router, TypeScript, Tailwind), Supabase (Postgres, Auth, Realtime, 
 - After each step run the type check, lint and build, then tell me how to test it by hand.
 - Show database errors as friendly messages. Every screen needs loading, empty and error states.
 - Never commit `.env.local`.
+- Commit directly to `main` and push, but only after I approve each step. No feature branches until I say otherwise.
