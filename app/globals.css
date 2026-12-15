@@ -53,6 +53,11 @@ h3 {
   outline-offset: 2px;
 }
 
+/* A kitchen ticket's torn paper edge, as in the demo. */
+.kot-paper {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px));
+}
+
 /* Printing: light colours, nothing behind. Each print page sets its own
    paper size (A4 table cards, 80 mm or A4 bills). */
 @media print {

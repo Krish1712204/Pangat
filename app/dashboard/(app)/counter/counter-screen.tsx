@@ -11,9 +11,15 @@ import type { ActionResult, CounterData, CounterTable, PaymentResult, WaitingOrd
 import { formatIstTime } from "@/lib/india-time";
 import { formatRupees } from "@/lib/money";
 
+import { LiveBar, LiveDown } from "../live/live-status";
+import { useLive, type LiveTable } from "../live/use-live";
+import { useServerClock } from "../live/use-server-clock";
+import { useSound } from "../live/use-sound";
+import { useTitleCount } from "../live/use-title-count";
 import { approveOrder, clearTable, rejectOrder, setDiscount, takePayment, waiterSent } from "./actions";
-import { Chime } from "./sound";
-import { useLive } from "./use-live";
+
+const LIVE_TABLES: readonly LiveTable[] = ["orders", "kots", "table_sessions", "bills"];
+const REPEAT_S = 30;
 
 const OFFLINE = "Could not reach the server. Check your internet and try again.";
 
@@ -34,13 +40,12 @@ export function CounterScreen({ initial }: { initial: CounterData }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [banner, setBanner] = useState<Banner>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [now, setNow] = useState<number | null>(null);
-  const [soundOn, setSoundOn] = useState(false);
   const [paid, setPaid] = useState<Paid | null>(null);
   const [pending, startTransition] = useTransition();
-  const chime = useRef<Chime | null>(null);
   const seen = useRef(new Set(initial.waiting.map((o) => o.id)));
-  const baseTitle = useRef<string | null>(null);
+  const sound = useSound(REPEAT_S);
+  const clock = useServerClock(initial.serverNow);
+  const now = clock.now;
 
   const selected = data.tables.find((t) => t.id === selectedId) ?? null;
 
@@ -55,7 +60,8 @@ export function CounterScreen({ initial }: { initial: CounterData }) {
       const fresh = (await response.json()) as CounterData;
       const newOrder = fresh.waiting.some((o) => !seen.current.has(o.id));
       for (const o of fresh.waiting) seen.current.add(o.id);
-      chime.current?.update(fresh.waiting.length, newOrder);
+      sound.update(fresh.waiting.length, newOrder);
+      clock.sync(fresh.serverNow);
       setData(fresh);
       setLoadFailed(false);
       return true;
@@ -65,25 +71,8 @@ export function CounterScreen({ initial }: { initial: CounterData }) {
     }
   }
 
-  const live = useLive(data.restaurantId, () => reload());
-
-  // The waiting time ticks on, and the tab title shows waiting orders, so a
-  // hidden counter tab still says "(2) New order" in the browser's tab bar.
-  useEffect(() => {
-    const tick = () => setNow(Date.now());
-    const first = setTimeout(tick, 0);
-    const every = setInterval(tick, 15_000);
-    return () => {
-      clearTimeout(first);
-      clearInterval(every);
-    };
-  }, []);
-  useEffect(() => {
-    baseTitle.current ??= document.title;
-    const count = data.waiting.length;
-    document.title = count ? `(${count}) New order · ${baseTitle.current}` : baseTitle.current;
-  }, [data.waiting.length]);
-  useEffect(() => () => chime.current?.disable(), []);
+  const live = useLive("counter", data.restaurantId, LIVE_TABLES, () => reload());
+  useTitleCount(data.waiting.length, "New order");
 
   function act(action: () => Promise<ActionResult>, after?: (r: ActionResult) => void) {
     startTransition(async () => {
@@ -106,26 +95,8 @@ export function CounterScreen({ initial }: { initial: CounterData }) {
   }
 
   async function toggleSound() {
-    if (soundOn) {
-      chime.current?.disable();
-      chime.current = null;
-      setSoundOn(false);
-      return;
-    }
-    chime.current ??= new Chime();
-    const ok = await chime.current.enable();
-    setSoundOn(ok);
-    if (ok) {
-      chime.current.update(data.waiting.length, false);
-      // Keep a tablet's screen on while the counter is open, if allowed.
-      try {
-        await (navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<unknown> } }).wakeLock?.request("screen");
-      } catch {
-        // Not allowed here: fine.
-      }
-    } else {
-      setBanner({ tone: "error", text: "This browser did not allow sound. Check that the tab is not muted." });
-    }
+    const ok = await sound.toggle(data.waiting.length);
+    if (!ok) setBanner({ tone: "error", text: "This browser did not allow sound. Check that the tab is not muted." });
   }
 
   const calls = data.tables.filter((t) => t.waiterCalled && t.sessionId);
@@ -134,24 +105,10 @@ export function CounterScreen({ initial }: { initial: CounterData }) {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-3xl">Counter</h1>
-        <span className="flex items-center gap-2 text-sm text-mute" role="status">
-          <span
-            aria-hidden="true"
-            className={`size-2.5 rounded-full ${live === "live" && !loadFailed ? "bg-veg" : live === "connecting" ? "bg-line" : "bg-non"}`}
-          />
-          {live === "live" && !loadFailed ? "Live" : live === "connecting" ? "Connecting…" : "Not live"}
-        </span>
-        <button type="button" className={soundOn ? secondaryButtonClass : primaryButtonClass} onClick={() => void toggleSound()} aria-pressed={soundOn}>
-          {soundOn ? "Sound on" : "Turn on sound"}
-        </button>
+        <LiveBar live={live} loadFailed={loadFailed} soundOn={sound.on} onSound={() => void toggleSound()} />
       </div>
 
-      {live === "down" || loadFailed ? (
-        <div role="alert" className="mt-3 rounded-2xl bg-non px-4 py-3 text-white">
-          <p className="font-bold">Live updates are not working.</p>
-          <p>This screen checks for changes every 30 seconds. Check the internet. New orders may show late.</p>
-        </div>
-      ) : null}
+      <LiveDown live={live} loadFailed={loadFailed} what="New orders" />
       <GstinWarning rate={data.gstRate} gstin={data.gstin} isOwner={data.isOwner} />
       {banner ? (
         <div className="sticky top-2 z-[5] mt-3 flex items-start gap-2">
@@ -373,6 +330,7 @@ function TablePanel({
   const bill = data.selected && data.selected.sessionId === table.sessionId ? data.selected : null;
   const [method, setMethod] = useState<Method | null>(null);
   const [paying, startPaying] = useTransition();
+  const [confirmClear, setConfirmClear] = useState(false);
 
   function pay(chosen: Method, confirmed: number) {
     startPaying(async () => {
@@ -447,10 +405,42 @@ function TablePanel({
                 <Link href={`/dashboard/counter/bills/${bill.paid.billId}/print`} target="_blank" className={secondaryButtonClass}>
                   Print bill
                 </Link>
-                <button type="button" className={primaryButtonClass} disabled={disabled} onClick={() => act(() => clearTable(table.sessionId))}>
+                <button
+                  type="button"
+                  className={primaryButtonClass}
+                  disabled={disabled}
+                  onClick={() => (table.unservedTickets > 0 ? setConfirmClear(true) : act(() => clearTable(table.sessionId)))}
+                >
                   Clear table
                 </button>
               </div>
+              {confirmClear && table.unservedTickets > 0 ? (
+                <div role="alert" className="grid gap-3 rounded-2xl bg-haldi px-4 py-3 text-[#2b0c18]">
+                  <p>
+                    <b>
+                      {table.unservedTickets === 1 ? "1 kitchen ticket" : `${table.unservedTickets} kitchen tickets`} for {table.label}{" "}
+                      {table.unservedTickets === 1 ? "is" : "are"} not served yet.
+                    </b>{" "}
+                    Clearing the table removes {table.unservedTickets === 1 ? "it" : "them"} from the kitchen screen. Clear anyway?
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <button type="button" className="min-h-11 rounded-[10px] border border-[#2b0c18] px-4" onClick={() => setConfirmClear(false)}>
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      className="min-h-11 rounded-[10px] border border-[#2b0c18] bg-[#2b0c18] px-4 font-bold text-white disabled:opacity-50"
+                      onClick={() => {
+                        setConfirmClear(false);
+                        act(() => clearTable(table.sessionId));
+                      }}
+                    >
+                      Yes, clear table
+                    </button>
+                  </div>
+                </div>
+              ) : null}
             </>
           ) : (
             <>

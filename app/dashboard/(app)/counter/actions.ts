@@ -1,7 +1,7 @@
 "use server";
 
 import { getStaffContext, type StaffContext } from "@/lib/auth/session";
-import { DISCOUNTS, METHODS, METHOD_LABEL, checkBeforePayment, counterError } from "@/lib/counter-logic";
+import { DISCOUNTS, METHODS, METHOD_LABEL, actionFailure as fail, checkBeforePayment } from "@/lib/counter-logic";
 import type { ActionResult, PaymentResult } from "@/lib/counter-types";
 import { isUuid } from "@/lib/guest-cart";
 import { formatRupees } from "@/lib/money";
@@ -18,11 +18,6 @@ async function counterStaff(): Promise<{ ctx: StaffContext } | { error: string }
   if (!ctx) return { error: "You were signed out. Please sign in again." };
   if (ctx.role !== "owner" && ctx.role !== "counter") return { error: "Only the owner and counter staff can do this." };
   return { ctx };
-}
-
-function fail(error: { message?: string; code?: string } | null): { ok: false; error: string } {
-  if (error && !error.code) return { ok: false, error: "Could not reach the database. Check your internet and try again." };
-  return { ok: false, error: counterError(error?.message).message };
 }
 
 async function ourOrder(ctx: StaffContext, id: unknown) {

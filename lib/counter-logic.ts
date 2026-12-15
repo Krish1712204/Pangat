@@ -46,6 +46,11 @@ export function foodTotal(orders: FloorOrder[]): number {
     .reduce((sum, o) => sum + o.items.reduce((s, i) => s + i.qty * i.unitPaise, 0), 0);
 }
 
+/** Kitchen tickets of approved orders that are not served yet. */
+export function unservedTickets(orders: FloorOrder[]): number {
+  return orders.filter((o) => o.status === "approved").reduce((sum, o) => sum + o.kots.filter((k) => k !== "served").length, 0);
+}
+
 export const DISCOUNTS = [0, 5, 10, 15, 20] as const;
 export const METHODS = ["cash", "upi", "card"] as const;
 export type Method = (typeof METHODS)[number];
@@ -108,6 +113,12 @@ export function counterError(raw: string | null | undefined): { message: string;
   if (/already moved/i.test(text)) return { message: "This was already moved.", fresh: true };
   if (/not allowed/i.test(text)) return { message: "You are not allowed to do this.", fresh: false };
   return { message: "Something went wrong. Please try again.", fresh: true };
+}
+
+/** A failed database call from a server action, as a plain message. No code: the database was not reached. */
+export function actionFailure(error: { message?: string; code?: string } | null): { ok: false; error: string } {
+  if (error && !error.code) return { ok: false, error: "Could not reach the database. Check your internet and try again." };
+  return { ok: false, error: counterError(error?.message).message };
 }
 
 /** "just now", "1 min", "12 min", "1 hr 5 min". */

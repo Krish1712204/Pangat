@@ -4,22 +4,33 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 
-// Live updates through the signed-in person's own Supabase client, so the
-// security rules decide what arrives. Each event is only a signal: we then
-// load fresh data. Quick events are joined into one load. We also load after
-// reconnecting, when the tab becomes visible, when the internet returns, and
-// every 30 seconds as a backup.
+// Live updates for the counter and kitchen screens, through the signed-in
+// person's own Supabase client, so the security rules decide what arrives.
+// Each event is only a signal: we then load fresh data. Quick events are
+// joined into one load. We also load after reconnecting, when the tab becomes
+// visible, when the internet returns, and every 30 seconds as a backup.
 
-const TABLES = ["orders", "kots", "table_sessions", "bills"] as const;
+export type LiveTable = "orders" | "kots" | "table_sessions" | "bills";
+
 const JOIN_MS = 400;
 const BACKUP_MS = 30_000;
 
 export type LiveState = "connecting" | "live" | "down";
 
-export function useLive(restaurantId: string, reload: () => Promise<boolean>): LiveState {
+/**
+ * screen: names the channel, for example "counter".
+ * tables: the tables whose changes mean "load again". Pass a constant.
+ */
+export function useLive(
+  screen: string,
+  restaurantId: string,
+  tables: readonly LiveTable[],
+  reload: () => Promise<boolean>,
+): LiveState {
   const [state, setState] = useState<LiveState>("connecting");
   const load = useEffectEvent(reload);
   const mark = useEffectEvent((next: LiveState) => setState(next));
+  const tableKey = tables.join(",");
 
   useEffect(() => {
     const supabase = createClient();
@@ -53,8 +64,8 @@ export function useLive(restaurantId: string, reload: () => Promise<boolean>): L
       }, JOIN_MS);
     };
 
-    const channel = supabase.channel(`counter:${restaurantId}`);
-    for (const table of TABLES) {
+    const channel = supabase.channel(`${screen}:${restaurantId}`);
+    for (const table of tableKey.split(",")) {
       channel.on("postgres_changes", { event: "*", schema: "public", table, filter: `restaurant_id=eq.${restaurantId}` }, signal);
     }
     channel.subscribe((status) => {
@@ -89,7 +100,7 @@ export function useLive(restaurantId: string, reload: () => Promise<boolean>): L
       window.removeEventListener("offline", onOffline);
       void supabase.removeChannel(channel);
     };
-  }, [restaurantId]);
+  }, [screen, restaurantId, tableKey]);
 
   return state;
 }

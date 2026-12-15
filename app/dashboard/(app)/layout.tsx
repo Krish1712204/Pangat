@@ -11,7 +11,8 @@ import { DashboardNav } from "./nav";
 // The frame (header, page area) shows at once. Only the parts that need the
 // signed-in person (restaurant name, role, Sign out, links) wait, each in its
 // own <Suspense>, so moving between screens is instant. Pages have their own
-// loading state from loading.tsx.
+// loading state from loading.tsx. The kitchen screen uses the tablet's full
+// width (up to 1600 px): main widens when it holds .kitchen-wide.
 //
 // Links depend on the role, but hiding a link is NOT the protection:
 // every page and server action also calls requireStaff() on the server.
@@ -27,7 +28,7 @@ export default function AppLayout({ children }: LayoutProps<"/dashboard">) {
       <Suspense fallback={<NavSkeleton />}>
         <Nav />
       </Suspense>
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-5 sm:px-5 print:max-w-none print:p-0">{children}</main>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-5 sm:px-5 has-[.kitchen-wide]:max-w-[1600px] print:max-w-none print:p-0">{children}</main>
     </div>
   );
 }

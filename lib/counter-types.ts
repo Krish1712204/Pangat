@@ -27,6 +27,8 @@ export type CounterTable = {
   /** Approved dishes before discount and GST. Not the bill. */
   foodPaise: number;
   paidBillId: string | null;
+  /** Kitchen tickets not served yet: warn before clearing the table. */
+  unservedTickets: number;
 };
 
 export type TodayBill = {
@@ -59,6 +61,8 @@ export type SelectedBill = BillAmounts & {
 export type CounterData = {
   /** Only used to listen for this restaurant's live updates. Actions never accept it. */
   restaurantId: string;
+  /** The server's clock when this was loaded. Waiting times use it, not the device's clock. */
+  serverNow: number;
   restaurantName: string;
   gstRate: number;
   gstin: string;

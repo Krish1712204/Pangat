@@ -7,6 +7,7 @@ import {
   foodTotal,
   paymentDifference,
   tableState,
+  unservedTickets,
   waitingFor,
   type FloorOrder,
 } from "./counter-logic.ts";
@@ -48,6 +49,15 @@ describe("table states", () => {
     assert.equal(tableState({ payRequested: true, hasBill: false, orders: [order("approved", ["cooking"])] }), "wants_to_pay");
     // Rejected orders do not count.
     assert.equal(tableState({ payRequested: false, hasBill: false, orders: [order("rejected"), order("approved", ["served"])] }), "eating");
+  });
+
+  it("counts kitchen tickets not served yet, for the Clear table warning", () => {
+    assert.equal(unservedTickets([]), 0);
+    assert.equal(unservedTickets([order("approved", ["served", "served"])]), 0);
+    assert.equal(
+      unservedTickets([order("approved", ["new", "served"]), order("approved", ["cooking", "ready"]), order("rejected"), order("waiting")]),
+      3,
+    );
   });
 
   it("food total counts approved dishes only, before discount and GST", () => {

@@ -2,9 +2,9 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-// State kept in the phone's localStorage, so the cart and an unanswered
-// order survive a refresh. If storage is blocked (private mode, full),
-// it still works for this page, in memory.
+// State kept in this device's localStorage: the guest's cart and unanswered
+// order, and the kitchen's chosen station, survive a refresh. If storage is
+// blocked (private mode, full), it still works for this page, in memory.
 
 const listeners = new Map<string, Set<() => void>>();
 const memory = new Map<string, string | null>();
@@ -24,7 +24,7 @@ function notify(key: string) {
 }
 
 if (typeof window !== "undefined") {
-  // Another tab of the same table changed it.
+  // Another tab on this device changed it.
   window.addEventListener("storage", (event) => {
     if (event.key && listeners.has(event.key)) {
       memory.delete(event.key);

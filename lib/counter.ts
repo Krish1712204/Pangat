@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { StaffContext } from "@/lib/auth/session";
-import { foodTotal, tableState, type FloorOrder } from "@/lib/counter-logic";
+import { foodTotal, tableState, unservedTickets, type FloorOrder } from "@/lib/counter-logic";
 import type { CounterData, CounterLine, SelectedBill, WaitingOrder } from "@/lib/counter-types";
 import { isUuid } from "@/lib/guest-cart";
 import { istDayRange } from "@/lib/india-time";
@@ -185,6 +185,7 @@ export async function loadCounter(
       ok: true,
       data: {
         restaurantId: r,
+        serverNow: Date.now(),
         restaurantName: restaurantRow.name,
         gstRate: Number(restaurantRow.gst_rate),
         gstin: restaurantRow.gstin,
@@ -203,6 +204,7 @@ export async function loadCounter(
             hasWaiting: own.some((o) => o.status === "waiting"),
             foodPaise: foodTotal(own),
             paidBillId: session ? billId(session) : null,
+            unservedTickets: unservedTickets(own),
           };
         }),
         todayBills: todayRows.map((b) => ({

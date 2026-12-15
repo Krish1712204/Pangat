@@ -1,12 +1,12 @@
-// The new-order chime, made in the browser: no sound file.
+// The chime for a new order (counter) or a new ticket (kitchen), made in the
+// browser: no sound file.
 //
 // Browsers slow down timers in hidden tabs (Chrome: after 5 minutes hidden,
 // repeating timers run at most once a minute). The audio clock is not slowed
-// down, so the repeats are booked AHEAD on the audio clock: a beep every 30
-// seconds for the next 10 minutes. Each data load moves this forward, or
-// cancels it when no order waits.
+// down, so the repeats are booked AHEAD on the audio clock: a beep every
+// repeatS seconds for the next 10 minutes. Each data load moves this forward,
+// or cancels it when nothing waits.
 
-const REPEAT_S = 30;
 const AHEAD_S = 10 * 60;
 
 type Ctx = AudioContext;
@@ -15,6 +15,13 @@ type Beep = { nodes: OscillatorNode[]; at: number };
 export class Chime {
   private ctx: Ctx | null = null;
   private booked: Beep[] = [];
+
+  private readonly repeatS: number;
+
+  /** repeatS: seconds between repeats while something still waits. */
+  constructor(repeatS: number) {
+    this.repeatS = repeatS;
+  }
 
   get on() {
     return this.ctx !== null && this.ctx.state === "running";
@@ -42,10 +49,10 @@ export class Chime {
   }
 
   /**
-   * Call after every data load. newOrder: an order we had not seen.
-   * waiting: how many orders wait now.
+   * Call after every data load. waiting: how many things wait now (orders to
+   * check, tickets not started). fresh: one of them is new to this screen.
    */
-  update(waiting: number, newOrder: boolean) {
+  update(waiting: number, fresh: boolean) {
     const ctx = this.ctx;
     if (!ctx || !this.on) return;
     const now = ctx.currentTime;
@@ -55,20 +62,20 @@ export class Chime {
       this.cancel();
       return;
     }
-    if (newOrder) {
+    if (fresh) {
       this.cancel();
       this.beepAt(now + 0.05);
-      this.bookFrom(now + REPEAT_S);
+      this.bookFrom(now + this.repeatS);
       return;
     }
     const last = this.booked.at(-1)?.at;
-    this.bookFrom(last === undefined ? now + REPEAT_S : last + REPEAT_S);
+    this.bookFrom(last === undefined ? now + this.repeatS : last + this.repeatS);
   }
 
   private bookFrom(start: number) {
     if (!this.ctx) return;
     const until = this.ctx.currentTime + AHEAD_S;
-    for (let at = start; at <= until; at += REPEAT_S) this.beepAt(at);
+    for (let at = start; at <= until; at += this.repeatS) this.beepAt(at);
   }
 
   private cancel() {

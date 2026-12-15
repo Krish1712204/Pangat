@@ -29,9 +29,9 @@ import {
 import { shouldPoll } from "@/lib/guest-status";
 import type { GuestOrder, GuestPage, GuestStatus, OrderAnswer } from "@/lib/guest-types";
 import { formatRupees } from "@/lib/money";
+import { useStored } from "@/lib/use-stored";
 
 import { BillView, DishPhoto, OptionsSheet, Stepper, Tracker, VegMark, button, primary, stageLabel } from "./guest-ui";
-import { useStored } from "./use-stored";
 
 // ---- Saved on the phone -----------------------------------------------------
 
