@@ -12,7 +12,7 @@ export function createAdminClient() {
 
   if (!url || !secretKey) {
     throw new Error(
-      "Supabase is not set up: NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY is missing in .env.local.",
+      "Supabase is not set up: NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY is missing (.env.local on a computer, Vercel → Settings → Environment Variables on Vercel).",
     );
   }
 

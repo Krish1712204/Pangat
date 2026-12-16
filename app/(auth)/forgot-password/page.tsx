@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
+
+import { Notice } from "@/components/ui";
+import { emailLinkBase } from "@/lib/auth/origin";
+import { RESET_NOT_READY } from "@/lib/auth/signup-gate";
 
 import { FormSkeleton } from "../form-skeleton";
 import { ForgotPasswordForm } from "./forgot-password-form";
@@ -16,7 +21,7 @@ export default function ForgotPasswordPage() {
       </p>
       <div className="mt-6">
         <Suspense fallback={<FormSkeleton rows={1} />}>
-          <ForgotPasswordForm />
+          <ResetOrNotReady />
         </Suspense>
       </div>
       <p className="mt-6 text-center">
@@ -26,4 +31,11 @@ export default function ForgotPasswordPage() {
       </p>
     </>
   );
+}
+
+// No SITE_URL: the email's link would be wrong, so offer no form. The action checks again.
+async function ResetOrNotReady() {
+  await connection();
+  if (emailLinkBase() === null) return <Notice tone="info">{RESET_NOT_READY}</Notice>;
+  return <ForgotPasswordForm />;
 }

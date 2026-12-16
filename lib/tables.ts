@@ -3,7 +3,7 @@ import "server-only";
 import type { StaffContext } from "@/lib/auth/session";
 import { menuDbMessage } from "@/lib/menu-errors";
 import { makeQr, type QrShape } from "@/lib/qr";
-import { readSiteUrl, tableLink } from "@/lib/site-url";
+import { currentSiteUrl, tableLink } from "@/lib/site-url";
 import { compareLabels } from "@/lib/table-names";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,7 +16,7 @@ export type TableView = {
   label: string;
   /** Guests are at this table now (an open session). */
   busy: boolean;
-  /** null when SITE_URL is missing or broken. */
+  /** null until SITE_URL is set and correct. */
   link: string | null;
   qr: QrShape | null;
 };
@@ -49,7 +49,7 @@ export async function loadTables(
     return { ok: false, error: "Could not load your tables. Check your internet and try again." };
   }
 
-  const site = readSiteUrl(process.env.SITE_URL);
+  const site = currentSiteUrl();
   const busy = new Set(((open.data ?? []) as { table_id: string }[]).map((s) => s.table_id));
   const rows = (tables.data ?? []) as { id: string; label: string; qr_token: string }[];
 
@@ -59,11 +59,11 @@ export async function loadTables(
       tables: rows
         .sort((a, b) => compareLabels(a.label, b.label))
         .map((row) => {
-          const link = site.ok ? tableLink(site.base, row.qr_token) : null;
+          const link = site.state === "ok" ? tableLink(site.base, row.qr_token) : null;
           return { id: row.id, label: row.label, busy: busy.has(row.id), link, qr: link ? makeQr(link) : null };
         }),
-      siteError: site.ok ? null : site.error,
-      siteWarning: site.ok ? site.warning : null,
+      siteError: site.state === "missing" ? site.message : site.state === "wrong" ? site.error : null,
+      siteWarning: site.state === "ok" ? site.warning : null,
     },
   };
 }

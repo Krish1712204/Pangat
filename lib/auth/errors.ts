@@ -1,4 +1,6 @@
 // Turns Supabase errors into plain sentences. Never shows the raw message.
+import { CLOSED_MESSAGE } from "./signup-gate.ts";
+
 type AnyError = { code?: unknown; status?: unknown; message?: unknown } | null | undefined;
 
 const AUTH_MESSAGES: Record<string, string> = {
@@ -15,7 +17,8 @@ const AUTH_MESSAGES: Record<string, string> = {
   session_not_found: "You were signed out. Please sign in again.",
   session_expired: "You were signed out. Please sign in again.",
   user_banned: "This account is blocked. Ask your restaurant owner.",
-  signup_disabled: "New accounts are turned off right now.",
+  signup_disabled: CLOSED_MESSAGE,
+  email_provider_disabled: CLOSED_MESSAGE,
 };
 
 export function authMessage(error: AnyError): string {

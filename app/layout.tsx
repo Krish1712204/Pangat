@@ -18,6 +18,8 @@ const mukta = Mukta({
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: "QR table ordering for restaurants",
+  // Test launch: ask search engines not to list any page.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

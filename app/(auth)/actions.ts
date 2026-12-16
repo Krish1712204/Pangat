@@ -3,9 +3,10 @@
 import { redirect } from "next/navigation";
 
 import { authMessage, errorCode } from "@/lib/auth/errors";
-import { siteOrigin } from "@/lib/auth/origin";
+import { authSettings, emailLinkBase } from "@/lib/auth/origin";
 import { emailProblem, passwordProblem } from "@/lib/auth/password";
 import { safeNext } from "@/lib/auth/safe-next";
+import { RESET_NOT_READY, signUpGate } from "@/lib/auth/signup-gate";
 import { text, type FormState } from "@/lib/form-state";
 import { setOwnPassword } from "@/lib/staff-admin";
 import { createClient } from "@/lib/supabase/server";
@@ -43,11 +44,17 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const problem = emailProblem(email) ?? passwordProblem(password);
   if (problem) return { error: problem, values };
 
+  // Sign-ups closed in Supabase, or an email link that would be wrong: stop here.
+  const base = emailLinkBase();
+  const gate = signUpGate(await authSettings(), base !== null);
+  if (!gate.open) return { error: gate.message, values };
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${await siteOrigin()}/auth/confirm?next=/dashboard` },
+    // No SITE_URL means "Confirm email" is off (checked above): no email is sent.
+    options: base ? { emailRedirectTo: `${base}/auth/confirm?next=/dashboard` } : undefined,
   });
   if (error) {
     console.error("[auth] sign up failed:", errorCode(error));
@@ -71,9 +78,13 @@ export async function forgotPassword(_prev: FormState, formData: FormData): Prom
   const problem = emailProblem(email);
   if (problem) return { error: problem, values };
 
+  // Without SITE_URL the email's link would be wrong: send nothing.
+  const base = emailLinkBase();
+  if (!base) return { error: RESET_NOT_READY, values };
+
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${await siteOrigin()}/auth/confirm?next=/set-password`,
+    redirectTo: `${base}/auth/confirm?next=/set-password`,
   });
 
   if (error) {

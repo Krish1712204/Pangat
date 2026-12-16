@@ -42,11 +42,11 @@ describe("makeQr", () => {
 
 describe("readSiteUrl", () => {
   it("accepts a real https address with no warning, and drops the end slash", () => {
-    assert.deepEqual(readSiteUrl("https://pangat.example/"), { ok: true, base: "https://pangat.example", warning: null });
+    assert.deepEqual(readSiteUrl("https://pangat.example/", true), { state: "ok", base: "https://pangat.example", warning: null });
     assert.equal(tableLink("https://pangat.example", "abc"), "https://pangat.example/t/abc");
   });
 
-  it("warns for localhost, home network addresses and http", () => {
+  it("on a computer, warns for localhost, home network addresses and http", () => {
     for (const value of [
       "http://localhost:3000",
       "http://127.0.0.1:3000",
@@ -55,18 +55,18 @@ describe("readSiteUrl", () => {
       "http://172.20.1.1",
       "http://my-laptop.local:3000",
     ]) {
-      const result = readSiteUrl(value);
-      assert.ok(result.ok && result.warning?.includes("Do not print cards"), value);
+      const result = readSiteUrl(value, false);
+      assert.ok(result.state === "ok" && result.warning?.includes("Do not print cards"), value);
     }
-    const http = readSiteUrl("http://pangat.example");
-    assert.ok(http.ok && http.warning?.includes("not https"));
+    const http = readSiteUrl("http://pangat.example", false);
+    assert.ok(http.state === "ok" && http.warning?.includes("not https"));
   });
 
-  it("refuses a missing or broken SITE_URL", () => {
-    assert.equal(readSiteUrl(undefined).ok, false);
-    assert.equal(readSiteUrl("  ").ok, false);
-    assert.equal(readSiteUrl("pangat.example").ok, false);
-    assert.equal(readSiteUrl("ftp://pangat.example").ok, false);
-    assert.equal(readSiteUrl("https://pangat.example/?x=1").ok, false);
+  it("tells missing apart from broken", () => {
+    assert.equal(readSiteUrl(undefined, false).state, "missing");
+    assert.equal(readSiteUrl("  ", true).state, "missing");
+    assert.equal(readSiteUrl("pangat.example", false).state, "wrong");
+    assert.equal(readSiteUrl("ftp://pangat.example", false).state, "wrong");
+    assert.equal(readSiteUrl("https://pangat.example/?x=1", false).state, "wrong");
   });
 });

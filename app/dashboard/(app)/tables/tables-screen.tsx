@@ -227,16 +227,18 @@ function TableCard({
 
   return (
     <li className="grid content-start justify-items-center gap-2 rounded-[18px] bg-room p-3 text-center text-white">
-      <label className="flex min-h-11 cursor-pointer items-center gap-2 self-start justify-self-start text-sm">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={(e) => onCheck(e.target.checked)}
-          className="size-5 accent-[#f4b62c]"
-        />
-        Print
-        <span className="sr-only"> {table.label}</span>
-      </label>
+      {table.qr ? (
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-start justify-self-start text-sm">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={(e) => onCheck(e.target.checked)}
+            className="size-5 accent-[#f4b62c]"
+          />
+          Print
+          <span className="sr-only"> {table.label}</span>
+        </label>
+      ) : null}
 
       <h3 className="text-2xl break-words text-haldi">{table.label}</h3>
       {table.busy ? (
@@ -248,7 +250,7 @@ function TableCard({
           <QrSvg qr={table.qr} label={`QR code for ${table.label}`} className="w-full" />
         </div>
       ) : (
-        <p className="text-sm text-[#f3d6df]">No QR until SITE_URL is set.</p>
+        <p className="text-sm text-[#f3d6df]">No QR code yet. The site address (SITE_URL) is not set up.</p>
       )}
       {table.link ? <p className="text-xs break-all text-[#f3d6df]">{table.link}</p> : null}
 
